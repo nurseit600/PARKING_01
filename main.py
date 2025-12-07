@@ -5,8 +5,8 @@ from ultralytics import YOLO
 video_path = "parking2.mp4"
 model = YOLO("yolov8n.pt")
 
-zones = []      # сакталган парковкалар
-points = []     # учурдагы чийилип жаткан зона
+zones = []      
+points = []     
 draw_mode = True
 detect_mode = False
 
@@ -41,7 +41,7 @@ if not ret:
     print("Video error")
     exit()
 
-# Орто кадрга өзгөртүү
+
 first_frame = cv2.resize(first_frame, (frame_width, frame_height))
 
 cv2.namedWindow("Parking", cv2.WINDOW_NORMAL)
@@ -52,12 +52,12 @@ cv2.setMouseCallback("Parking", mouse)
 while draw_mode:
     frame = first_frame.copy()
 
-    # Сакталган зоналарды чийүү
+ 
     for zone in zones:
         for i in range(len(zone)):
             cv2.line(frame, zone[i], zone[(i+1) % len(zone)], (0,255,255), 1)
 
-    # Азыркы чиймени чийүү
+
     for i in range(len(points)-1):
         cv2.line(frame, points[i], points[i+1], (255,255,0), 1)
 
@@ -88,12 +88,12 @@ while detect_mode:
     if not ret:
         break
 
-    # Орто кадрга өзгөртүү
+
     frame = cv2.resize(frame, (frame_width, frame_height))
 
     results = model.predict(frame, verbose=False)[0]
 
-    # Машиналардын борборлорун алуу
+
     centers = []
     for r in results.boxes:
         cls = int(r.cls[0])
@@ -103,7 +103,7 @@ while detect_mode:
             centers.append((cx, cy))
             cv2.circle(frame, (cx, cy), 4, (0,255,0), -1)
 
-    # Парковкаларды текшерүү
+
     occupied = 0
     for zone in zones:
         busy = False
@@ -115,7 +115,7 @@ while detect_mode:
         color = (0,255,0) if not busy else (0,0,255)
         if busy: occupied += 1
 
-        # зонаны чийүү
+
         for i in range(len(zone)):
             cv2.line(frame, zone[i], zone[(i+1) % len(zone)], color, 3)
 
